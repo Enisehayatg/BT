@@ -1,0 +1,235 @@
+﻿@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+    Layout = "../Shared/AdminLayout";
+    var q = (Context.Request.Query["q"].ToString() ?? "").Trim().ToLower();
+    var roleQ = (Context.Request.Query["rol"].ToString() ?? "").Trim();
+}
+@model List<BT.Models.User>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+<style>
+    body {
+        background: linear-gradient(120deg,#e3f0ff 0%,#f8faff 100%);
+        min-height: 100vh;
+    }
+
+    .page-card {
+        border-radius: 16px;
+        box-shadow: 0 6px 24px rgba(23,78,166,.15);
+        background: #fff;
+    }
+
+    .page-header {
+        border-bottom: 1px solid #e6ecf5;
+    }
+
+    .pill {
+        border: 1px solid #e6ecf5;
+        border-radius: 999px;
+        padding: .25rem .6rem;
+        font-size: .85rem;
+        color: #174ea6;
+        background: #f7fbff;
+    }
+
+    .table thead th {
+        font-weight: 700;
+        color: #1f2d3d;
+        background: #f6f9ff;
+        border-bottom: 1px solid #e6ecf5;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .empty {
+        padding: 40px 0;
+        color: #7a8aa0;
+        text-align: center;
+    }
+
+        .empty i {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+            color: #9fb3ff;
+        }
+
+    .role-badge {
+        font-weight: 600;
+    }
+
+    .tools .form-control, .tools .form-select {
+        min-width: 160px;
+    }
+</style>
+
+<div class="container my-4">
+    <div class="page-card">
+        <!-- Başlık -->
+        <div class="page-header p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-primary fs-3"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="h4 mb-0">Kullanıcı Yönetimi</div>
+                    <div class="text-muted small">Kullanıcıları listeleyin, rol atayın ve parola sıfırlayın.</div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="pill">Toplam: <strong>@(Model?.Count ?? 0)</strong></span>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalYeni">
+                    <i class="bi bi-plus-lg"></i> Yeni Kullanıcı
+                </button>
+            </div>
+        </div>
+
+        <!-- Araçlar -->
+        <div class="tools px-3 px-md-4 py-3 border-bottom">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label class="form-label small text-muted">Ara (Kullanıcı Adı)</label>
+                    <input name="q" value="@(Context.Request.Query["q"].ToString())" class="form-control" placeholder="örn. ugur, admin" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small text-muted">Rol</label>
+                    <select name="rol" class="form-select">
+                        <option value="">Hepsi</option>
+                        @{
+                            var roles = new[] { "Admin", "Employee" };
+                            foreach (var r in roles)
+                            {
+                                <option value="@r" selected="@(roleQ == r)">@r</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3 d-grid">
+                    <button class="btn btn-outline-primary"><i class="bi bi-search"></i> Uygula</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Liste -->
+        @{
+            var list = (Model ?? new List<BT.Models.User>())
+            .Where(x => string.IsNullOrWhiteSpace(q) || (x.KullaniciAdi ?? "").ToLower().Contains(q))
+            .Where(x => string.IsNullOrWhiteSpace(roleQ) || string.Equals(x.Rol, roleQ, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.KullaniciAdi)
+            .ToList();
+        }
+
+        <div class="p-3 p-md-4">
+            @if (!list.Any())
+            {
+                <div class="empty">
+                    <i class="bi bi-inboxes"></i>
+                    Kayıt bulunamadı. Filtreleri temizleyip tekrar deneyin.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width:38%">Kullanıcı Adı</th>
+                                <th style="width:18%">Rol</th>
+                                <th style="width:24%">Parola</th>
+                                <th style="width:20%">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in list)
+                            {
+                                var roleClass = u.Rol == "Admin" ? "bg-danger" : "bg-secondary";
+                                <tr>
+                                    <td class="fw-semibold">@u.KullaniciAdi</td>
+                                    <td>
+                                        <span class="badge role-badge @roleClass">@u.Rol</span>
+                                    </td>
+                                    <td>
+                                        <code class="text-muted">••••••</code>
+                                        <button class="btn btn-sm btn-link p-0 ms-2" data-bs-toggle="collapse" data-bs-target="#pwd-@u.Id">
+                                            <i class="bi bi-pencil-square"></i> Değiştir
+                                        </button>
+                                        <div class="collapse mt-2" id="pwd-@u.Id">
+                                            <form asp-action="KullaniciGuncelle" method="post" class="d-flex gap-2">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="Id" value="@u.Id" />
+                                                <input type="password" name="Sifre" class="form-control form-control-sm" placeholder="Yeni parola" required />
+                                                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-check2"></i> Kaydet</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <!-- Rol değiştir -->
+                                        <form asp-action="KullaniciRolDegistir" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="Id" value="@u.Id" />
+                                            <input type="hidden" name="YeniRol" value="@(u.Rol == "Admin" ? "Employee" : "Admin")" />
+                                            <button class="btn btn-sm btn-outline-warning me-1">
+                                                <i class="bi bi-shuffle"></i> Rol: @(u.Rol == "Admin" ? "Employee" : "Admin")
+                                            </button>
+                                        </form>
+
+                                        <!-- Sil -->
+                                        <form asp-action="KullaniciSil" method="post" class="d-inline"
+                                              onsubmit="return confirm('Kullanıcıyı silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="Id" value="@u.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Yeni Kullanıcı Modal -->
+<div class="modal fade" id="modalYeni" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2 text-primary"></i>Yeni Kullanıcı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form asp-action="KullaniciEkle" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input name="KullaniciAdi" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Parola</label>
+                        <input name="Sifre" type="password" class="form-control" required minlength="4" />
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Rol</label>
+                        <select name="Rol" class="form-select" required>
+                            <option value="Employee">Employee</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button class="btn btn-primary"><i class="bi bi-check2"></i> Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+

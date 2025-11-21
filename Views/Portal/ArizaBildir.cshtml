@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Arıza Bildir";
+    Layout = "../Shared/_Layout.cshtml";
+    var basarili = ViewBag.Basarili as bool?;
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg rounded-4 p-4">
+                <h2 class="fw-bold mb-3 text-center text-danger"><i class="bi bi-exclamation-triangle"></i> Arıza Bildir</h2>
+                <p class="mb-4 text-center text-secondary">Sistem, donanım veya yazılım arızalarını hızlıca bildirin. Destek ekibi en kısa sürede sizinle iletişime geçecektir.</p>
+                @if (basarili == true)
+                {
+                    <div class="alert alert-success text-center">Arıza bildiriminiz başarıyla iletildi!</div>
+                }
+                <form method="post" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label">Arıza Türü *</label>
+                        <select class="form-select" name="ArizaTur" required>
+                            <option value="">Seçiniz</option>
+                            <option>Donanım</option>
+                            <option>Yazılım</option>
+                            <option>Ağ/İnternet</option>
+                            <option>Yazıcı/Tarayıcı</option>
+                            <option>Diğer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cihaz/Departman</label>
+                        <input type="text" class="form-control" name="Cihaz" placeholder="örn: Bilgisayar-12, Muhasebe" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Açıklama *</label>
+                        <textarea class="form-control" name="Aciklama" rows="4" placeholder="Arızayı detaylıca açıklayın..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Öncelik</label>
+                        <select class="form-select" name="Oncelik">
+                            <option>Normal</option>
+                            <option>Yüksek</option>
+                            <option>Acil</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold" style="border-radius:2rem;">Arıza Bildir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

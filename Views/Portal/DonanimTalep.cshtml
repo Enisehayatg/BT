@@ -1,0 +1,54 @@
+@model BT.Models.DonanimTalep
+@{
+    ViewData["Title"] = "Donanım Talep Formu";
+    Layout = "../Shared/_Layout.cshtml";
+    var cihazTurleri = new List<string> { "Dizüstü Bilgisayar", "Masaüstü Bilgisayar", "Monitör", "Yazıcı", "Tarayıcı", "Klavye", "Mouse", "Diğer" };
+}
+<div class="card shadow-sm rounded-4 p-4 mt-5 mx-auto" style="max-width: 600px;">
+    <h2 class="fw-bold mb-2">Donanım Talep Formu</h2>
+    <p class="mb-4 text-secondary">Yeni cihazlar veya ekipmanlar için bir talep gönderin.</p>
+    @if (ViewBag.Basarili == true)
+    {
+        <div class="alert alert-success">Talebiniz başarıyla iletildi.</div>
+    }
+    <form asp-action="DonanimTalep" method="post" autocomplete="off">
+        <div class="row mb-3">
+            <div class="col">
+                <label asp-for="CihazTuru" class="form-label">Cihaz Türü *</label>
+                <select asp-for="CihazTuru" class="form-select" required>
+                    <option value="">Cihaz türünü seçin</option>
+                    @foreach (var tur in cihazTurleri)
+                    {
+                        <option value="@tur">@tur</option>
+                    }
+                </select>
+                <span asp-validation-for="CihazTuru" class="text-danger"></span>
+            </div>
+            <div class="col">
+                <label asp-for="Adet" class="form-label">Adet *</label>
+                <input asp-for="Adet" class="form-control" min="1" max="100" type="number" value="1" required />
+                <span asp-validation-for="Adet" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Model" class="form-label">Model/Özellikler</label>
+            <input asp-for="Model" class="form-control" placeholder="örn: MacBook Pro 16-inç, Dell OptiPlex 3000" />
+            <span asp-validation-for="Model" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Gerekce" class="form-label">Talep Gerekçesi *</label>
+            <textarea asp-for="Gerekce" class="form-control" rows="3" placeholder="Lütfen bu donanıma neden ihtiyacınız olduğunu açıklayın..." required></textarea>
+            <span asp-validation-for="Gerekce" class="text-danger"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn flex-fill fw-bold" style="background: linear-gradient(90deg, #4b86e5 ); color: #fff; border: none;">Talep Gönder</button>
+            <a href="/Portal/Index" class="btn btn-outline-secondary flex-fill">İptal</a>
+        </div>
+    </form>
+    @section Scripts {
+        @await Html.PartialAsync("../Shared/_ValidationScriptsPartial.cshtml")
+    }
+</div>
+
+
+

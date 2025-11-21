@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Taleplerim";
+    Layout = "../Shared/_Layout.cshtml";
+    var donanimTalepler = ViewBag.DonanimTalepler as List<BT.Models.DonanimTalep>;
+    var bakimTalepler = ViewBag.BakimTalepler as List<BT.Models.BakimTalep>;
+}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg rounded-4 p-4">
+                <h2 class="fw-bold mb-4 text-center"><i class="bi bi-clipboard-check"></i> Taleplerim</h2>
+                <h4 class="mb-3 text-primary">Donanım Taleplerim</h4>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cihaz Türü</th>
+                                <th>Model</th>
+                                <th>Adet</th>
+                                <th>Gerekçe</th>
+                                <th>Durum</th>
+                                <th>Tarih</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @if (donanimTalepler != null && donanimTalepler.Count > 0)
+                        {
+                            foreach (var item in donanimTalepler)
+                            {
+                                <tr>
+                                    <td>@item.CihazTuru</td>
+                                    <td>@item.Model</td>
+                                    <td>@item.Adet</td>
+                                    <td>@item.Gerekce</td>
+                                    <td>
+                                        <span class="badge @(item.Durum=="Beklemede"?"bg-warning text-dark":item.Durum=="Onaylandı"?"bg-success":"bg-danger")">@item.Durum</span>
+                                    </td>
+                                    <td>@item.TalepTarihi.ToString("dd.MM.yyyy")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="6" class="text-center">Donanım talebiniz bulunmamaktadır.</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <h4 class="mb-3 text-success">Bakım Taleplerim</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ekipman</th>
+                                <th>Planlanan Tarih</th>
+                                <th>Açıklama</th>
+                                <th>Durum</th>
+                                <th>Tarih</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @if (bakimTalepler != null && bakimTalepler.Count > 0)
+                        {
+                            foreach (var item in bakimTalepler)
+                            {
+                                <tr>
+                                    <td>@item.Ekipman</td>
+                                    <td>@item.PlanlananTarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@item.Aciklama</td>
+                                    <td>
+                                        <span class="badge @(item.Durum=="Beklemede"?"bg-warning text-dark":"bg-success")">@item.Durum</span>
+                                    </td>
+                                    <td>@item.TalepTarihi.ToString("dd.MM.yyyy")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5" class="text-center">Bakım talebiniz bulunmamaktadır.</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,175 @@
+@model List<BT.Models.ArizaBildir>
+@{
+    ViewData["Title"] = "Arıza Bildirimleri";
+    Layout = "../Shared/AdminLayout";
+    string durum = ViewBag.Durum as string;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+<div class="container-xxl my-4">
+
+    <!-- Bildirimler -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bg-white rounded-4 shadow p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-exclamation-triangle text-primary fs-3"></i>
+                <div>
+                    <h2 class="h4 mb-0">Arıza Bildirimleri</h2>
+                    <div class="text-muted">Kullanıcıların bildirdiği arızaları takip edin ve yönetin.</div>
+                </div>
+            </div>
+            <!-- Durum filtre butonları -->
+            <div class="btn-group">
+                <a asp-action="TaleplerTakip" class="btn btn-outline-secondary @(string.IsNullOrEmpty(durum) ? "active" : "")">Hepsi (@ViewBag.Toplam)</a>
+                <a asp-action="TaleplerTakip" asp-route-durum="Beklemede" class="btn btn-outline-warning @(durum == "Beklemede" ? "active" : "")">Beklemede (@ViewBag.Beklemede)</a>
+                <a asp-action="TaleplerTakip" asp-route-durum="Çözüldü" class="btn btn-outline-success @(durum == "Çözüldü" ? "active" : "")">Çözülen (@ViewBag.Cozuldu)</a>
+                <a asp-action="TaleplerTakip" asp-route-durum="Reddedildi" class="btn btn-outline-danger @(durum == "Reddedildi" ? "active" : "")">Reddedilen (@ViewBag.Reddedildi)</a>
+            </div>
+        </div>
+
+        <!-- Tablo -->
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tür</th>
+                        <th>Cihaz</th>
+                        <th>Açıklama</th>
+                        <th>Öncelik</th>
+                        <th>Durum</th>
+                        <th>Talep Tarihi</th>
+                        <th>Çözüm Yolu</th>
+                        <th style="width:220px">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Kayıt bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var x in Model)
+                        {
+                            var badgeOncelik = x.Oncelik == "Acil" ? "danger" :
+                            x.Oncelik == "Normal" ? "primary" : "secondary";
+
+                            var badgeDurum = x.Durum == "Beklemede" ? "warning text-dark" :
+                            x.Durum == "Çözüldü" ? "success" : "danger";
+
+                            <tr>
+                                <td class="fw-semibold">@x.ArizaTur</td>
+                                <td>@x.Cihaz</td>
+                                <td class="text-wrap">@x.Aciklama</td>
+                                <td><span class="badge bg-@badgeOncelik">@x.Oncelik</span></td>
+                                <td><span class="badge bg-@badgeDurum">@x.Durum</span></td>
+                                <td>@(x.TalepTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                                <td>@(string.IsNullOrWhiteSpace(x.CozumYolu) ? "-" : x.CozumYolu)</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <!-- Çözüm modal butonu -->
+                                        <button type="button"
+                                                class="btn btn-sm btn-success btn-coz"
+                                                data-id="@x.Id"
+                                                data-konu="@x.ArizaTur - @x.Cihaz"
+                                                @(x.Durum == "Çözüldü" ? "disabled" : "")>
+                                            <i class="bi bi-check2-circle"></i> Çöz
+                                        </button>
+
+                                        <!-- Reddet -->
+                                        <form asp-action="ArizaReddet" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@x.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" @(x.Durum == "Reddedildi" ? "disabled" : "")>
+                                                <i class="bi bi-x-circle"></i> Reddet
+                                            </button>
+                                        </form>
+
+                                        <!-- Beklet -->
+                                        <form asp-action="ArizaBeklet" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@x.Id" />
+                                            <button type="submit" class="btn btn-sm btn-warning text-dark" @(x.Durum == "Beklemede" ? "disabled" : "")>
+                                                <i class="bi bi-pause-circle"></i> Beklet
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- GLOBAL ÇÖZÜM MODAL -->
+<div class="modal fade" id="cozModal" tabindex="-1" aria-labelledby="cozModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="ArizaCoz" asp-controller="Admin" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cozModalLabel">Arıza Çözümü Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="cozId" />
+                    <div class="mb-2 small text-muted" id="cozKonu"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Çözüm Açıklaması</label>
+                        <textarea name="cozumYolu" id="cozMetin" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-circle"></i> Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.btn-coz');
+      if (!btn) return;
+
+      var id = btn.getAttribute('data-id');
+      var konu = btn.getAttribute('data-konu') || '';
+
+      document.getElementById('cozId').value = id;
+      document.getElementById('cozKonu').textContent = "Kayıt: " + konu;
+      document.getElementById('cozMetin').value = "";
+
+      var modalEl = document.getElementById('cozModal');
+      var modal = new bootstrap.Modal(modalEl);
+      modal.show();
+    });
+</script>

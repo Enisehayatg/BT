@@ -1,0 +1,155 @@
+@model List<BT.Models.BakimTalep>
+@{
+    ViewData["Title"] = "Bakım Talepleri Yönetimi";
+    Layout = "../Shared/AdminLayout";
+    var filtre = ViewBag.Filtre as string ?? "Beklemede";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    .page-card {
+        background: #fff;
+        border-radius: 1.25rem;
+        box-shadow: 0 2px 16px #174ea622;
+        padding: 1.25rem 1.25rem 1rem;
+    }
+
+    .metric {
+        border: 1px solid #e6e9ef;
+        border-radius: 1rem;
+        padding: .9rem;
+        text-align: center;
+    }
+
+        .metric .k {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+</style>
+
+<div class="container-xxl my-4">
+    @* Üst başlık + filtre *@
+    <div class="page-card mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-tools text-primary fs-3"></i>
+                <div>
+                    <h2 class="h5 mb-1">Bakım Talepleri Yönetimi</h2>
+                    <div class="text-muted">Bakım taleplerini görüntüleyin, durum güncelleyin.</div>
+                </div>
+            </div>
+
+            <form method="get" class="btn-group">
+                <button type="submit" name="filtre" value="Beklemede"
+                        class="btn @(filtre == "Beklemede" ? "btn-warning text-dark" : "btn-outline-warning")">
+                    <i class="bi bi-hourglass-split"></i> Beklemede
+                </button>
+                <button type="submit" name="filtre" value="Tamamlandı"
+                        class="btn @(filtre == "Tamamlandı" ? "btn-success" : "btn-outline-success")">
+                    <i class="bi bi-check2-circle"></i> Tamamlandı
+                </button>
+            </form>
+        </div>
+
+        @* (Opsiyonel) küçük metrikler: sayımı ViewBag ile desteklemek istersen Controller’da set edebilirsin
+        <div class="row g-3 mt-3">
+            <div class="col-6 col-md-3"><div class="metric"><div class="text-muted">Toplam</div><div class="k">@ViewBag.Toplam</div></div></div>
+            <div class="col-6 col-md-3"><div class="metric"><div class="text-muted">Beklemede</div><div class="k">@ViewBag.Beklemede</div></div></div>
+            <div class="col-6 col-md-3"><div class="metric"><div class="text-muted">Tamamlandı</div><div class="k">@ViewBag.Tamamlandi</div></div></div>
+        </div>
+        *@
+    </div>
+
+    @* Bildirimler *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="page-card">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kullanıcı</th>
+                        <th>Ekipman</th>
+                        <th>Planlanan Tarih</th>
+                        <th>Açıklama</th>
+                        <th>Durum</th>
+                        <th>Talep Tarihi</th>
+                        <th style="width:180px">İşlem</th>
+                        <th style="width:240px">Log</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Kayıt bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            var badgeDurum = item.Durum == "Tamamlandı" ? "success"
+                            : item.Durum == "Beklemede" ? "warning text-dark"
+                            : "secondary";
+
+                            <tr>
+                                <td class="fw-semibold">@item.KullaniciAdi</td>
+                                <td>@item.Ekipman</td>
+                                <td>@item.PlanlananTarih.ToString("dd.MM.yyyy")</td>
+                                <td class="text-wrap">@item.Aciklama</td>
+                                <td><span class="badge bg-@badgeDurum">@item.Durum</span></td>
+                                <td>@item.TalepTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (item.Durum == "Beklemede")
+                                    {
+                                        <form asp-action="Tamamla" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check2-circle"></i> Tamamlandı
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(item.Log))
+                                    {
+                                        <div class="small text-muted">
+                                            <i class="bi bi-journal-text"></i>
+                                            <span class="ms-1">@item.Log</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="small text-muted">
+            Gösterilen: @(Model?.Count ?? 0)
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+

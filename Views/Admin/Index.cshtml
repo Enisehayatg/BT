@@ -1,0 +1,134 @@
+@{
+    ViewData["Title"] = "Yönetici Destek Paneli";
+    Layout = null;
+}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+<style>
+    body {
+        background: linear-gradient(120deg, #e3f0ff 0%, #f8faff 100%);
+        min-height: 100vh;
+    }
+    .admin-header {
+        background: #174ea6;
+        color: #fff;
+        border-radius: 0 0 2rem 2rem;
+        padding: 2.5rem 0 2rem 0;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 24px 0 #174ea622;
+    }
+    .admin-search {
+        max-width: 500px;
+        margin: 2rem auto 0 auto;
+        border-radius: 2rem;
+        box-shadow: 0 2px 12px 0 #174ea622;
+        border: none;
+        font-size: 1.1rem;
+    }
+    .admin-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 2px 16px 0 #174ea622;
+        background: #fff;
+        padding: 2rem 1.5rem;
+        transition: box-shadow .2s, transform .2s;
+        border: none;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .admin-card:hover {
+        box-shadow: 0 8px 32px 0 #2563eb22;
+        transform: translateY(-4px) scale(1.03);
+    }
+    .admin-card-icon {
+        font-size: 2.2rem;
+        margin-bottom: .5rem;
+        color: #2563eb;
+    }
+    .admin-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #174ea6;
+        margin-bottom: .25rem;
+    }
+    .admin-card-desc {
+        color: #64748b;
+        font-size: .98rem;
+        margin-bottom: .5rem;
+    }
+    .admin-card-link {
+        color: #2563eb;
+        font-weight: 500;
+        text-decoration: none;
+        margin-top: auto;
+    }
+    .admin-card-link:hover {
+        text-decoration: underline;
+        color: #174ea6;
+    }
+    @@media (max-width: 991px) {
+        .admin-card { min-height: 160px; padding: 1.2rem 1rem; }
+    }
+</style>
+<div class="admin-header text-center">
+    <h1 class="fw-bold mb-2">Yönetici Destek Paneli</h1>
+    <div class="mx-auto" style="max-width:500px;">
+        <input type="text" class="form-control admin-search" placeholder="Destek ve hizmetlerde arayın..." />
+    </div>
+</div>
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-laptop"></i></span>
+                <div class="admin-card-title">Donanım Talepleri</div>
+                <div class="admin-card-desc">Kullanıcıların donanım taleplerini görüntüleyin, onaylayın veya reddedin.</div>
+                <a href="/Admin/DonanimTalepleri" class="admin-card-link">Donanım Taleplerini Yönet <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-wrench"></i></span>
+                <div class="admin-card-title">Bakım Talepleri</div>
+                <div class="admin-card-desc">Bakım taleplerini inceleyin, tamamlayın veya güncelleyin.</div>
+                <a href="/Admin/BakimTalepleri" class="admin-card-link">Bakım Taleplerini Yönet <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                <div class="admin-card-title">Arıza Bildirimleri</div>
+                <div class="admin-card-desc">Kullanıcıların bildirdiği arızaları takip edin ve yönetin.</div>
+                <a href="/Admin/TaleplerTakip" class="admin-card-link">Arıza Bildirimlerini Gör <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-calendar-event"></i></span>
+                <div class="admin-card-title">Takvim & Planlama</div>
+                <div class="admin-card-desc">Planlanan bakım ve donanım işlemlerini takvimde görüntüleyin.</div>
+                <a href="/Admin/Takvim" class="admin-card-link">Takvimi Aç <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-bar-chart"></i></span>
+                <div class="admin-card-title">İstatistikler & Raporlar</div>
+                <div class="admin-card-desc">Taleplerin ve işlemlerin istatistiklerini ve raporlarını görüntüleyin.</div>
+                <a href="#" class="admin-card-link">Raporları Gör <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="admin-card">
+                <span class="admin-card-icon"><i class="bi bi-people"></i></span>
+                <div class="admin-card-title">Kullanıcı Yönetimi</div>
+                <div class="admin-card-desc">Kullanıcıları ve yetkilerini yönetin, yeni kullanıcı ekleyin.</div>
+                <a asp-action="KullaniciYonetimi" asp-controller="Admin" class="admin-card-link">Kullanıcıları Yönet <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+

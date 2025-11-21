@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Çalışan Portalı";
+    Layout = "../Shared/_Layout.cshtml";
+}
+<style>
+    body {
+        background: linear-gradient(120deg, #e3f0ff 0%, #f8faff 100%);
+        min-height: 100vh;
+    }
+    .portal-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 2px 16px 0 #174ea622;
+        background: #fff;
+        padding: 2rem 1.5rem;
+        transition: box-shadow .2s, transform .2s;
+        border: none;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .portal-card:hover {
+        box-shadow: 0 8px 32px 0 #2563eb22;
+        transform: translateY(-4px) scale(1.03);
+    }
+    .portal-card-icon {
+        font-size: 2.2rem;
+        margin-bottom: .5rem;
+        color: #2563eb;
+    }
+    .portal-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #174ea6;
+        margin-bottom: .25rem;
+    }
+    .portal-card-desc {
+        color: #64748b;
+        font-size: .98rem;
+        margin-bottom: .5rem;
+    }
+    .portal-card-link {
+        color: #2563eb;
+        font-weight: 500;
+        text-decoration: none;
+        margin-top: auto;
+    }
+    .portal-card-link:hover {
+        text-decoration: underline;
+        color: #174ea6;
+    }
+    @@media (max-width: 991px) {
+        .portal-card { min-height: 160px; padding: 1.2rem 1rem; }
+    }
+</style>
+<div class="container pb-5 ">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="portal-card">
+                <span class="portal-card-icon"><i class="bi bi-laptop"></i></span>
+                <div class="portal-card-title">Donanım Talep Et</div>
+                <div class="portal-card-desc">Yeni cihaz veya ekipman talebinde bulunun.</div>
+                <a href="/Portal/DonanimTalep" class="portal-card-link">Donanım Talep Et <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="portal-card">
+                <span class="portal-card-icon"><i class="bi bi-wrench"></i></span>
+                <div class="portal-card-title">Bakım Talep Et</div>
+                <div class="portal-card-desc">Ekipmanlarınız için bakım talebinde bulunun.</div>
+                <a href="/Portal/BakimTalep" class="portal-card-link">Bakım Talep Et <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="portal-card">
+                <span class="portal-card-icon"><i class="bi bi-clipboard-check"></i></span>
+                <div class="portal-card-title">Taleplerim</div>
+                <div class="portal-card-desc">Tüm donanım ve bakım taleplerinizi görüntüleyin.</div>
+                <a href="/Portal/Taleplerim" class="portal-card-link">Taleplerim <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="portal-card">
+                <span class="portal-card-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                <div class="portal-card-title">Arıza Bildir</div>
+                <div class="portal-card-desc">Sistem, donanım veya yazılım arızalarını hızlıca bildirin.</div>
+                <a href="/Portal/ArizaBildir" class="portal-card-link">Arıza Bildir <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
